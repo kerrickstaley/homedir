@@ -19,7 +19,7 @@ Bring the Mac to the desired end state. Use Homebrew for every application or to
 
 - Homebrew
 - MonitorControl
-- Ice
+- Thaw 3 beta (macOS 27)
 - iTerm2
 - Rectangle
 - Amphetamine
@@ -34,10 +34,12 @@ Install all available command-line tools and applications with Homebrew:
 
 ```sh
 brew install coreutils fd fzf direnv duti git jq ripgrep jsonnet node python uv gh tmux watch worktrunk
-brew install --cask monitorcontrol jordanbaird-ice iterm2 rectangle tailscale-app meetingbar visual-studio-code codex-app
+brew install --cask monitorcontrol thaw@beta iterm2 rectangle tailscale-app meetingbar visual-studio-code codex-app
 ```
 
 Use the Mac App Store or Self Service for Amphetamine, which has no Homebrew cask. The `codex-app` cask installs the GUI app; `codex` installs the terminal CLI.
+
+Verify the installed Thaw beta with `brew list --cask --versions thaw@beta`.
 
 ### Automatic Homebrew updates and upgrades
 
@@ -79,11 +81,11 @@ Verify in a fresh interactive Zsh that Ctrl-R, Ctrl-T, and Alt-C bind to `fzf-hi
 - Set keyboard repeat to the fastest intended configuration. The known target values on supported macOS versions are `InitialKeyRepeat = 15` and `KeyRepeat = 2`; verify effective behavior rather than assuming the keys are honored.
 - Configure Visual Studio Code so holding a letter key repeats it instead of opening the accented-character picker.
 - Use Visual Studio Code as the default app for `.json`, `.py`, and `.yaml` files.
-- Configure Ice to show only the meeting indicator, Wi-Fi, battery, Control Center, and clock, in that order; hide every other menu bar item.
+- Configure Thaw to show only MeetingBar, Wi-Fi, Battery, Control Center, and Clock, in that order.
 - Hide the individual Bluetooth, Spotlight, and display brightness items from the top-right menu bar. Do not disable the underlying features.
 - Exclude `~/code` and `~/src` from Spotlight searches; add each distinct resolved directory only once.
 - Show the menu bar clock in 24-hour format.
-- Start Ice, MeetingBar, Rectangle, and MonitorControl automatically at login.
+- Start Thaw, MeetingBar, Rectangle, and MonitorControl automatically at login.
 - In **MeetingBar → Settings → Appearance → Status bar**, set **Title** to **event title** and **shorten to 35 characters**. Verify the displayed limit is **35**; preserve the separate **Menu → Shorten event title** setting.
 - Remap Caps Lock to Escape.
 - Disable **Force Click and haptic feedback** for the trackpad. Verify the effective System Settings control is off.
@@ -172,29 +174,24 @@ killall SystemUIServer
 
 Verify with `defaults read com.apple.screencapture location` and confirm it reports `$HOME/Documents/Screenshots`.
 
+## Thaw 3 beta menu bar layout on macOS 27
+
+1. Open Thaw and complete onboarding. Grant Accessibility and select the requested `com.apple.MenuBar.plist` for layout access. If Layout asks for Screen Recording to load items, enable it for Thaw and choose **Quit & Reopen**.
+2. Open **All Settings → Layout**, select **Native** as the hiding method, and select the requested `group.com.apple.controlcenter.plist` for app visibility. If the sections stay empty, use **Troubleshooting → Repair → Restart Menu Bar**, then reopen Layout.
+3. Arrange **Visible** from left to right as **MeetingBar → Wi-Fi → Battery → Control Center → Clock**. Move other app items and the **New Items** badge to **Hidden**. In **System Settings → Menu Bar**, turn off any other enabled Apple menu bar controls.
+4. In **Thaw → General**, turn off **Show Thaw icon** and turn on **Launch at Login**. Reopen Layout and verify the five visible items in order. To open Settings with the icon hidden, run `open 'thaw://open-settings'`.
+
 ## Confirmed macOS 26 GUI Methods
 
 Use native System Settings controls for the following settings. The corresponding `defaults` writes did not control the effective state on macOS 26. System Events accessibility automation requires Accessibility permission.
 
 Open panes with `open`, then discover controls by accessibility description, name, or identifier. Do not rely on numeric child positions because the hierarchy can change. If System Settings has stale navigation state, quit it and reopen the desired pane.
 
-### Ice menu bar layout
-
-In **Ice → Menu Bar Layout**, arrange the **Visible** section from left to right:
-
-1. MeetingBar.
-2. Wi-Fi.
-3. Battery.
-4. Control Center.
-5. Clock.
-
-Move every other item to **Hidden**, including app icons, Bluetooth, Spotlight, and display brightness. Preserve the order of the five visible items.
-
 ### Login items
 
 Enable **Launch at Login** or **Start at Login** in each installed application's settings, or add the applications in **System Settings → General → Login Items**:
 
-- Ice (**Ice → General → Launch at login**).
+- Thaw (**Thaw → General → Launch at Login**).
 - MeetingBar.
 - Rectangle.
 - MonitorControl.
