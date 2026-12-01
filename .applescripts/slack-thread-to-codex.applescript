@@ -3,15 +3,22 @@
 use framework "AppKit"
 use scripting additions
 
+set commandFlag to current application's NSEventModifierFlagCommand as integer
+set optionFlag to current application's NSEventModifierFlagOption as integer
+
 set pasteboard to current application's NSPasteboard's generalPasteboard()
 set initialChangeCount to pasteboard's changeCount() as integer
 
-do shell script "/usr/bin/osascript -l JavaScript -e " & quoted form of "ObjC.import('CoreGraphics'); const position = $.CGEventGetLocation($.CGEventCreate(null)); for (const type of [$.kCGEventRightMouseDown, $.kCGEventRightMouseUp]) $.CGEventPost($.kCGHIDEventTap, $.CGEventCreateMouseEvent(null, type, position, $.kCGMouseButtonRight));"
+do shell script "/usr/bin/osascript -l JavaScript -e " & quoted form of "ObjC.import('CoreGraphics'); const position = $.CGEventGetLocation($.CGEventCreate(null)); for (const type of [$.kCGEventRightMouseDown, $.kCGEventRightMouseUp]) {
+    const event = $.CGEventCreateMouseEvent(null, type, position, $.kCGMouseButtonRight);
+    $.CGEventSetFlags(event, 0);
+    $.CGEventPost($.kCGHIDEventTap, event);
+}"
 
 delay 0.25
 
 tell application "System Events"
-	keystroke "l"
+	my sendKey(37, 0) -- L
 	repeat 40 times
 		if (pasteboard's changeCount() as integer) is not initialChangeCount then exit repeat
 		delay 0.05
@@ -20,9 +27,19 @@ tell application "System Events"
 	delay 0.25
 	set frontmost of (first application process whose bundle identifier starts with "com.openai.codex") to true
 	delay 0.25
-	keystroke "o" using {command down, option down}
+	my sendKey(31, commandFlag + optionFlag) -- O
 	delay 0.25
-	keystroke "v" using command down
+	my sendKey(9, commandFlag) -- V
 	delay 0.25
-	keystroke " "
+	my sendKey(49, 0) -- Space
 end tell
+
+-- Explicit flags prevent held shortcut modifiers from leaking into generated events.
+on sendKey(keyCode, modifierFlags)
+	do shell script "/usr/bin/osascript -l JavaScript -e " & quoted form of ("ObjC.import('CoreGraphics');
+for (const down of [true, false]) {
+    const event = $.CGEventCreateKeyboardEvent(null, " & keyCode & ", down);
+    $.CGEventSetFlags(event, " & modifierFlags & ");
+    $.CGEventPost($.kCGHIDEventTap, event);
+}")
+end sendKey
